@@ -1,5 +1,7 @@
+import os
 import ollama
-from search import build_index
+from search import build_index  
+MODEL = os.getenv("RAG_MODEL", "llama3.2:3b")
 
 RULES = """You answer questions about loan policies.
 Use ONLY the context given. Do not use outside knowledge.
@@ -11,7 +13,7 @@ def ask(collection, question):
     result = collection.query(query_texts=[question], n_results=4)
     context = "\n\n".join(result["documents"][0])
     response = ollama.chat(
-        model="llama3.2:3b",
+        model=MODEL,
         messages=[
             {"role": "system", "content": RULES},
             {"role": "user", "content": f"Context:\n{context}\n\nQuestion: {question}"},
